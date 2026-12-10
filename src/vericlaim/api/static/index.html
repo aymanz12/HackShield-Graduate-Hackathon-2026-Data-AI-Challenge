@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriClaim | Team COGNIXALPHA - HackShield E2</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #131c31;
+      --panel-alt: #1a2540;
+      --border: #2a395c;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .nav-tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    main { max-width: 1280px; margin: 24px auto; padding: 0 20px 48px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 1.02rem; }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.84rem;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); background: #213054; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      text-align: center;
+    }
+    .btn-primary:hover { background: #2563eb; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: #0d1424;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-green { background: rgba(16,185,129,.18); color: #34d399; border: 1px solid rgba(16,185,129,.35); }
+    .badge-red { background: rgba(239,68,68,.18); color: #f87171; border: 1px solid rgba(239,68,68,.35); }
+    .badge-amber { background: rgba(245,158,11,.18); color: #fbbf24; border: 1px solid rgba(245,158,11,.35); }
+    .badge-cyan { background: rgba(6,182,212,.18); color: #22d3ee; border: 1px solid rgba(6,182,212,.35); }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi .label { font-size: 0.75rem; color: var(--muted); }
+    .kpi .val { font-size: 1.25rem; font-weight: 700; margin-top: 3px; }
+    .pill {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #93c5fd;
+      border: 1px solid rgba(59,130,246,.35);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      margin: 2px 4px 2px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    pre {
+      background: #080d18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow: auto;
+      font-size: 0.78rem;
+      max-height: 320px;
+      color: #cbd5e1;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .bar-wrap { background: #0d1424; border-radius: 999px; height: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; transition: width 0.3s; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>VeriClaim — Arbitrage Multimodal de Sinistres Auto</h1>
+      <p>Equipe COGNIXALPHA | HackShield E2 | EvidenceStore + RAG Contractuel + Arbitre Aveugle</p>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('demo', this)">1. Demo &amp; Dossier</button>
+      <button class="tab-btn" onclick="switchTab('queue', this); loadQueue();">2. Revue Humaine</button>
+      <button class="tab-btn" onclick="switchTab('eval', this)">3. Evaluation &amp; Metriques</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-demo" class="tab-panel active">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <h2>Cas Synthetiques &amp; Demonstration</h2>
+            <p class="muted">Lancez un dossier complet pour observer l'orchestration, l'EvidenceStore et la decision verifiable.</p>
+            <div class="preset-grid">
+              <button class="btn" onclick="runPreset('CLM-DEMO-001')">
+                <strong>CLM-DEMO-001</strong><br><span class="muted">Demo multi-vues + devis</span>
+              </button>
+              <button class="btn" onclick="runPreset('CLM-SYN-001')">
+                <strong>CLM-SYN-001</strong><br><span class="muted">Collision couverte (auto)</span>
+              </button>
+              <button class="btn" onclick="runPreset('CLM-SYN-002')">
+                <strong>CLM-SYN-002</strong><br><span class="muted">Devis manquant (humain)</span>
+              </button>
+              <button class="btn" onclick="runPreset('CLM-SYN-003')">
+                <strong>CLM-SYN-003</strong><br><span class="muted">Contradictions (fraude)</span>
+              </button>
+              <button class="btn" onclick="runPreset('CLM-SYN-004')">
+                <strong>CLM-SYN-004</strong><br><span class="muted">Panne exclue (C-02)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Deposer un nouveau dossier (Upload Multimodal)</h2>
+            <form id="uploadForm" onsubmit="submitUpload(event)">
+              <label>Identifiant dossier</label>
+              <input name="claim_id" value="CLM-LIVE-001" required />
+              <label>Date du sinistre (YYYY-MM-DD)</label>
+              <input name="incident_date" value="2026-11-21" required />
+              <label>Type de sinistre</label>
+              <select name="incident_type">
+                <option value="collision">collision</option>
+                <option value="mechanical_failure">mechanical_failure</option>
+              </select>
+              <label>Description</label>
+              <textarea name="description" rows="2">Choc lateral gauche lors d'une manoeuvre de stationnement.</textarea>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div>
+                  <label>Montant estime (EUR)</label>
+                  <input type="number" name="estimated_amount_eur" value="1850" required />
+                </div>
+                <div>
+                  <label>Franchise (EUR)</label>
+                  <input type="number" name="deductible_eur" value="300" required />
+                </div>
+              </div>
+              <label>Garanties police (separees par virgule)</label>
+              <input name="coverage" value="collision_damage, theft" />
+              <label>Pieces jointes (SVG / PNG / JPG / PDF / TXT)</label>
+              <input type="file" name="files" multiple />
+              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:14px;">Analyser le dossier</button>
+            </form>
+          </div>
+        </div>
+
+        <div id="resultPane">
+          <div class="card">
+            <h2>Resultat d'Arbitrage</h2>
+            <p class="muted">Selectionnez un cas synthetique a gauche ou soumettez un nouveau dossier pour afficher la trace complete.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-queue" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>File de Revue Humaine &amp; Fraude</h2>
+          <button class="btn" onclick="loadQueue()">Actualiser</button>
+        </div>
+        <p class="muted">Les dossiers orientes vers <code>human_review</code> ou <code>fraud_review</code> apparaissent ici pour validation gestionnaire.</p>
+        <div id="queueContainer"></div>
+      </div>
+    </section>
+
+    <section id="tab-eval" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>Banc d'Evaluation &amp; Perturbations</h2>
+            <p class="muted">Execution des 4 cas synthetiques, du jeu de test separe (20 cas) et des 6 scenarios de perturbation/securite.</p>
+          </div>
+          <button class="btn btn-primary" onclick="runBenchmark()">Lancer le benchmark complet</button>
+        </div>
+        <div id="evalContainer" style="margin-top:14px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchTab(name, el) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      el.classList.add('active');
+    }
+
+    function badgeForDecision(d) {
+      if (d === 'covered') return '<span class="badge badge-green">covered</span>';
+      if (d === 'not_covered') return '<span class="badge badge-red">not_covered</span>';
+      return '<span class="badge badge-amber">undetermined</span>';
+    }
+
+    function badgeForRoute(r) {
+      if (r === 'automatic') return '<span class="badge badge-cyan">automatic</span>';
+      if (r === 'fraud_review') return '<span class="badge badge-red">fraud_review</span>';
+      return '<span class="badge badge-amber">human_review</span>';
+    }
+
+    function renderResult(data) {
+      const dec = data.decision;
+      const store = data.evidence_store;
+      const fraudPct = Math.round(dec.fraud_score * 100);
+      const barColor = fraudPct >= 55 ? '#ef4444' : (fraudPct >= 30 ? '#f59e0b' : '#10b981');
+
+      const evRows = store.evidences.map(ev => `
+        <tr>
+          <td><span class="pill">${ev.evidence_id}</span></td>
+          <td>${ev.source_type}</td>
+          <td>${ev.claim}</td>
+          <td>${(ev.confidence * 100).toFixed(0)}%</td>
+        </tr>
+      `).join('');
+
+      const traceRows = data.traces.map(t => `
+        <tr>
+          <td><strong>${t.stage}</strong></td>
+          <td>${t.status}</td>
+          <td>${t.duration_ms.toFixed(2)} ms</td>
+          <td class="muted">${t.detail}</td>
+        </tr>
+      `).join('');
+
+      const cits = dec.citations.map(c => `<span class="pill">${c}</span>`).join('');
+      const sigs = dec.fraud_signals.map(s => `<li>${s}</li>`).join('');
+
+      document.getElementById('resultPane').innerHTML = `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h2>Decision : ${dec.claim_id}</h2>
+            <div>
+              ${badgeForDecision(dec.decision)}
+              ${badgeForRoute(dec.route)}
+              ${data.blind_arbiter_verified ? '<span class="badge badge-green">Arbitre Aveugle Verifie</span>' : ''}
+            </div>
+          </div>
+
+          <div class="kpi-row" style="margin-top:12px;">
+            <div class="kpi"><div class="label">Montant Eligible</div><div class="val">${dec.eligible_amount_eur !== null ? dec.eligible_amount_eur + ' EUR' : 'En attente'}</div></div>
+            <div class="kpi"><div class="label">Score Fraude</div><div class="val">${dec.fraud_score.toFixed(2)} (${dec.fraud_risk})</div></div>
+            <div class="kpi"><div class="label">Confiance</div><div class="val">${Math.round(dec.confidence * 100)}%</div></div>
+            <div class="kpi"><div class="label">Latence Totale</div><div class="val">${data.total_duration_ms.toFixed(1)} ms</div></div>
+          </div>
+
+          <p><strong>Explication :</strong> ${dec.explanation}</p>
+          <div style="margin-bottom:12px;"><strong>Citations verifiees :</strong><br>${cits}</div>
+
+          <div style="margin-bottom:12px;">
+            <strong>Risque de fraude (${fraudPct}%) :</strong>
+            <div class="bar-wrap" style="margin:6px 0;"><div class="bar-fill" style="width:${fraudPct}%; background:${barColor};"></div></div>
+            <ul style="margin:6px 0 0 18px; padding:0;" class="muted">${sigs}</ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>EvidenceStore (${store.evidences.length} preuves | Coherence: ${store.consistency.status})</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Source</th><th>Conclusion structuree</th><th>Conf.</th></tr></thead>
+            <tbody>${evRows}</tbody>
+          </table>
+          ${store.consistency.issues.length ? `<p style="margin-top:10px; color:#fbbf24;"><strong>Anomalies :</strong> ${store.consistency.issues.join(' | ')}</p>` : ''}
+        </div>
+
+        <div class="card">
+          <h3>Trace d'Orchestration</h3>
+          <table>
+            <thead><tr><th>Etape</th><th>Statut</th><th>Duree</th><th>Detail</th></tr></thead>
+            <tbody>${traceRows}</tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Projet de Lettre (${data.letter ? data.letter.subject : ''})</h3>
+          <pre>${data.letter ? data.letter.body : ''}</pre>
+          <h3>JSON EvidenceStore (conforme schema officiel)</h3>
+          <pre>${JSON.stringify(store, null, 2)}</pre>
+        </div>
+      `;
+    }
+
+    async function runPreset(claimId) {
+      const resp = await fetch('/api/claims/run-preset/' + encodeURIComponent(claimId), { method: 'POST' });
+      const data = await resp.json();
+      renderResult(data);
+    }
+
+    async function submitUpload(e) {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const resp = await fetch('/api/claims/upload', { method: 'POST', body: form });
+      const data = await resp.json();
+      renderResult(data);
+    }
+
+    async function loadQueue() {
+      const resp = await fetch('/api/review-queue');
+      const items = await resp.json();
+      const el = document.getElementById('queueContainer');
+      if (!items.length) {
+        el.innerHTML = '<p class="muted">Aucun dossier en revue humaine pour cette session. Executez CLM-SYN-002 ou CLM-SYN-003 d\'abord.</p>';
+        return;
+      }
+      el.innerHTML = items.map(item => `
+        <div class="card" style="background:var(--panel-alt);">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${item.claim_id}</strong>
+            ${badgeForRoute(item.route)}
+          </div>
+          <p class="muted">${item.explanation}</p>
+          <p>Score fraude: <strong>${item.fraud_score.toFixed(2)}</strong> | Citations: ${item.citations.map(c => `<span class="pill">${c}</span>`).join('')}</p>
+          ${item.resolved
+            ? `<p><span class="badge badge-green">Traite : ${item.resolution.resolution}</span> par ${item.resolution.reviewer_name} (${item.resolution.notes})</p>`
+            : `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                <button class="btn" onclick="resolveItem('${item.claim_id}', 'approved')">Approuver</button>
+                <button class="btn" onclick="resolveItem('${item.claim_id}', 'rejected')">Refuser</button>
+                <button class="btn" onclick="resolveItem('${item.claim_id}', 'escalated_to_siu')">Escalader SIU</button>
+              </div>`
+          }
+        </div>
+      `).join('');
+    }
+
+    async function resolveItem(claimId, resolution) {
+      await fetch('/api/review-queue/' + encodeURIComponent(claimId) + '/resolve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reviewer_name: 'Gestionnaire COGNIXALPHA',
+          resolution: resolution,
+          notes: 'Decision prise depuis le portail de revue.'
+        })
+      });
+      await loadQueue();
+    }
+
+    async function runBenchmark() {
+      const el = document.getElementById('evalContainer');
+      el.innerHTML = '<p class="muted">Execution du benchmark en cours...</p>';
+      const resp = await fetch('/api/evaluation/run-all');
+      const data = await resp.json();
+      const h = data.holdout_metrics;
+      const synRows = data.synthetic_results.map(r => `
+        <tr>
+          <td><strong>${r.claim_id}</strong></td>
+          <td>${r.expected_decision} &rarr; <strong>${r.actual_decision}</strong></td>
+          <td>${r.expected_route} &rarr; <strong>${r.actual_route}</strong></td>
+          <td>${r.fraud_score.toFixed(2)}</td>
+          <td>${r.passed ? '<span class="badge badge-green">PASS</span>' : '<span class="badge badge-red">FAIL</span>'}</td>
+        </tr>
+      `).join('');
+      const pertRows = data.perturbation_results.map(p => `
+        <tr>
+          <td><strong>${p.scenario}</strong></td>
+          <td>${p.actual_route}</td>
+          <td>${p.error_states.join(', ') || 'none'}</td>
+          <td>${p.passed ? '<span class="badge badge-green">PASS</span>' : '<span class="badge badge-red">FAIL</span>'}</td>
+        </tr>
+      `).join('');
+
+      el.innerHTML = `
+        <div class="kpi-row">
+          <div class="kpi"><div class="label">Exactitude Decision (Holdout)</div><div class="val">${(h.decision_accuracy * 100).toFixed(1)}%</div></div>
+          <div class="kpi"><div class="label">Exactitude Routage</div><div class="val">${(h.route_accuracy * 100).toFixed(1)}%</div></div>
+          <div class="kpi"><div class="label">Fraude F1</div><div class="val">${(h.fraud_f1 * 100).toFixed(1)}%</div></div>
+          <div class="kpi"><div class="label">Citations Valides</div><div class="val">${(h.valid_citation_rate * 100).toFixed(1)}%</div></div>
+          <div class="kpi"><div class="label">Taux Revue Humaine</div><div class="val">${(h.human_review_rate * 100).toFixed(1)}%</div></div>
+          <div class="kpi"><div class="label">Latence Moy / p95</div><div class="val">${h.avg_latency_ms.toFixed(1)} / ${h.p95_latency_ms.toFixed(1)} ms</div></div>
+        </div>
+        <h3>Cas Synthetiques Officiels (data/synthetic-dataset)</h3>
+        <table>
+          <thead><tr><th>Cas</th><th>Decision</th><th>Route</th><th>Fraude</th><th>Statut</th></tr></thead>
+          <tbody>${synRows}</tbody>
+        </table>
+        <h3 style="margin-top:18px;">Tests de Perturbation &amp; Robustesse</h3>
+        <table>
+          <thead><tr><th>Scenario</th><th>Route obtenue</th><th>Etats d'erreur</th><th>Statut</th></tr></thead>
+          <tbody>${pertRows}</tbody>
+        </table>
+      `;
+    }
+  </script>
+</body>
+</html>

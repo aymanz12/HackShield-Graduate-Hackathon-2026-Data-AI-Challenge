@@ -1,0 +1,769 @@
+{
+  "team": "COGNIXALPHA",
+  "sample_demo": {
+    "claim_id": "CLM-DEMO-001",
+    "decision": "covered",
+    "route": "automatic",
+    "eligible_amount_eur": 1550.0,
+    "fraud_score": 0.0363,
+    "latency_ms": 29.17
+  },
+  "synthetic_results": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_risk": "low",
+      "actual_fraud_risk": "low",
+      "fraud_score": 0.0363,
+      "eligible_amount_eur": 1550.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-image-1-damage-left-side",
+        "C-01",
+        "C-05"
+      ],
+      "invalid_citations": [],
+      "latency_ms": 18.55,
+      "passed": true
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "actual_fraud_risk": "unknown",
+      "fraud_score": 0.0363,
+      "eligible_amount_eur": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "ev-image-1-damage-front-bumper",
+        "C-03"
+      ],
+      "invalid_citations": [],
+      "latency_ms": 20.83,
+      "passed": true
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "expected_fraud_risk": "high",
+      "actual_fraud_risk": "high",
+      "fraud_score": 0.9286,
+      "eligible_amount_eur": null,
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-estimated-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-policy-coverage",
+        "C-01",
+        "C-04"
+      ],
+      "invalid_citations": [],
+      "latency_ms": 18.76,
+      "passed": true
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "expected_decision": "not_covered",
+      "actual_decision": "not_covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_risk": "low",
+      "actual_fraud_risk": "low",
+      "fraud_score": 0.0363,
+      "eligible_amount_eur": 0.0,
+      "required_citations": [
+        "C-02"
+      ],
+      "citations": [
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "ev-pdf-estimate-amount",
+        "C-02"
+      ],
+      "invalid_citations": [],
+      "latency_ms": 17.8,
+      "passed": true
+    }
+  ],
+  "holdout_metrics": {
+    "total_cases": 24,
+    "decision_accuracy": 0.9167,
+    "route_accuracy": 0.9167,
+    "automatic_routing_precision": 0.9167,
+    "human_review_rate": 0.5,
+    "valid_citation_rate": 1.0,
+    "fraud_precision": 0.8333,
+    "fraud_recall": 0.8333,
+    "fraud_f1": 0.8333,
+    "confusion_matrix": {
+      "tp": 5,
+      "fp": 1,
+      "tn": 17,
+      "fn": 1
+    },
+    "avg_latency_ms": 50.13,
+    "p95_latency_ms": 68.85,
+    "estimated_cost_local_usd": 0.0,
+    "estimated_cost_with_llm_usd_per_claim": 0.0018,
+    "stage_error_counts": {
+      "image_agent": 2
+    }
+  },
+  "holdout_cases": [
+    {
+      "claim_id": "CLM-HLD-005",
+      "category": "covered_collision",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-image-1-h-cov-5-left-door",
+        "C-01",
+        "C-05"
+      ],
+      "explanation": "Collision couverte (clause C-01). Le montant eligible est le devis valide de 2450 EUR moins la franchise contractuelle de 300 EUR (clause C-05), soit 2150 EUR.",
+      "latency_ms": 137.92,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-012",
+      "category": "excluded_claim",
+      "expected_decision": "not_covered",
+      "actual_decision": "undetermined",
+      "expected_route": "automatic",
+      "actual_route": "fraud_review",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": true,
+      "fraud_score": 0.2811,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-estimated-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-policy-coverage",
+        "C-01",
+        "C-04"
+      ],
+      "explanation": "Orientation vers une revue fraude (sans accusation automatique, conformement a C-04) : La date du sinistre est en dehors de la periode de validite du contrat. ; Incoherence temporelle : le devis de reparation (2026-11-05) est anterieur a la date du sinistre declare (2027-01-15). ; Aucune image de dommage exploitable n'a pu etre analysee.",
+      "latency_ms": 38.64,
+      "decision_match": false,
+      "route_match": false
+    },
+    {
+      "claim_id": "CLM-HLD-007",
+      "category": "covered_collision",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-image-1-h-cov-7-left-door",
+        "C-01",
+        "C-05"
+      ],
+      "explanation": "Collision couverte (clause C-01). Le montant eligible est le devis valide de 2950 EUR moins la franchise contractuelle de 300 EUR (clause C-05), soit 2650 EUR.",
+      "latency_ms": 56.3,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-006",
+      "category": "covered_collision",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-image-1-h-cov-6-left-door",
+        "C-01",
+        "C-05"
+      ],
+      "explanation": "Collision couverte (clause C-01). Le montant eligible est le devis valide de 2700 EUR moins la franchise contractuelle de 300 EUR (clause C-05), soit 2400 EUR.",
+      "latency_ms": 52.54,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-023",
+      "category": "fraud_review_case",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "expected_fraud_positive": true,
+      "predicted_fraud_positive": true,
+      "fraud_score": 0.609,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-estimated-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-policy-coverage",
+        "C-01",
+        "C-04"
+      ],
+      "explanation": "Orientation vers une revue fraude (sans accusation automatique, conformement a C-04) : Alerte securite : tentative d'injection d'instructions detectee dans un document.",
+      "latency_ms": 56.95,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-021",
+      "category": "fraud_review_case",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "expected_fraud_positive": true,
+      "predicted_fraud_positive": true,
+      "fraud_score": 0.6498,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-estimated-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-policy-coverage",
+        "C-01",
+        "C-04"
+      ],
+      "explanation": "Orientation vers une revue fraude (sans accusation automatique, conformement a C-04) : Ecart de montant important : 8900 EUR declares dans le formulaire contre 1600 EUR sur le devis (82% d'ecart).",
+      "latency_ms": 36.47,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-003",
+      "category": "covered_collision",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-image-1-h-cov-3-left-door",
+        "C-01",
+        "C-05"
+      ],
+      "explanation": "Collision couverte (clause C-01). Le montant eligible est le devis valide de 1950 EUR moins la franchise contractuelle de 300 EUR (clause C-05), soit 1650 EUR.",
+      "latency_ms": 49.23,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-009",
+      "category": "excluded_claim",
+      "expected_decision": "not_covered",
+      "actual_decision": "not_covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "ev-pdf-estimate-amount",
+        "C-02"
+      ],
+      "explanation": "Sinistre non couvert : une panne mecanique sans collision assuree ou hors garantie collision est exclue de la couverture (clause C-02).",
+      "latency_ms": 29.45,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-002",
+      "category": "covered_collision",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-image-1-h-cov-2-left-door",
+        "C-01",
+        "C-05"
+      ],
+      "explanation": "Collision couverte (clause C-01). Le montant eligible est le devis valide de 1700 EUR moins la franchise contractuelle de 300 EUR (clause C-05), soit 1400 EUR.",
+      "latency_ms": 42.96,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-001",
+      "category": "covered_collision",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-image-1-h-cov-1-left-door",
+        "C-01",
+        "C-05"
+      ],
+      "explanation": "Collision couverte (clause C-01). Le montant eligible est le devis valide de 1450 EUR moins la franchise contractuelle de 300 EUR (clause C-05), soit 1150 EUR.",
+      "latency_ms": 43.11,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-020",
+      "category": "fraud_review_case",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "expected_fraud_positive": true,
+      "predicted_fraud_positive": true,
+      "fraud_score": 0.9218,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-estimated-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-policy-coverage",
+        "C-01",
+        "C-04"
+      ],
+      "explanation": "Orientation vers une revue fraude (sans accusation automatique, conformement a C-04) : Incoherence temporelle : le devis de reparation (2026-11-01) est anterieur a la date du sinistre declare (2026-11-18). ; Ecart de montant important : 6800 EUR declares dans le formulaire contre 1950 EUR sur le devis (71% d'ecart).",
+      "latency_ms": 58.93,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-019",
+      "category": "fraud_review_case",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "expected_fraud_positive": true,
+      "predicted_fraud_positive": true,
+      "fraud_score": 0.9218,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-estimated-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-policy-coverage",
+        "C-01",
+        "C-04"
+      ],
+      "explanation": "Orientation vers une revue fraude (sans accusation automatique, conformement a C-04) : Incoherence temporelle : le devis de reparation (2026-11-01) est anterieur a la date du sinistre declare (2026-11-18). ; Ecart de montant important : 6800 EUR declares dans le formulaire contre 1950 EUR sur le devis (71% d'ecart).",
+      "latency_ms": 69.41,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-010",
+      "category": "excluded_claim",
+      "expected_decision": "not_covered",
+      "actual_decision": "not_covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "ev-pdf-estimate-amount",
+        "C-02"
+      ],
+      "explanation": "Sinistre non couvert : une panne mecanique sans collision assuree ou hors garantie collision est exclue de la couverture (clause C-02).",
+      "latency_ms": 65.66,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-015",
+      "category": "ambiguous_human_review",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "C-03"
+      ],
+      "explanation": "Orientation vers une revue humaine requise (clause C-03) : Aucune image de dommage exploitable n'a pu etre analysee. ; Erreur(s) technique(s) sur une ou plusieurs pieces : low_quality",
+      "latency_ms": 60.27,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-013",
+      "category": "ambiguous_human_review",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "ev-image-1-h-hum-13-front-bumper",
+        "C-03"
+      ],
+      "explanation": "Orientation vers une revue humaine requise (clause C-03) : Piece justificative manquante : aucun devis de reparation chiffre n'est disponible pour verifier le montant declare.",
+      "latency_ms": 39.49,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-016",
+      "category": "ambiguous_human_review",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "C-03"
+      ],
+      "explanation": "Orientation vers une revue humaine requise (clause C-03) : Aucune image de dommage exploitable n'a pu etre analysee. ; Erreur(s) technique(s) sur une ou plusieurs pieces : low_quality",
+      "latency_ms": 65.1,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-014",
+      "category": "ambiguous_human_review",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "ev-image-1-h-hum-14-front-bumper",
+        "C-03"
+      ],
+      "explanation": "Orientation vers une revue humaine requise (clause C-03) : Piece justificative manquante : aucun devis de reparation chiffre n'est disponible pour verifier le montant declare.",
+      "latency_ms": 32.46,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-018",
+      "category": "ambiguous_human_review",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "C-03"
+      ],
+      "explanation": "Orientation vers une revue humaine requise (clause C-03) : Aucune image de dommage exploitable n'a pu etre analysee.",
+      "latency_ms": 33.41,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-008",
+      "category": "covered_collision",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.3506,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-image-1-h-cov-8-left-door",
+        "C-01",
+        "C-05"
+      ],
+      "explanation": "Collision couverte (clause C-01). Le montant eligible est le devis valide de 3200 EUR moins la franchise contractuelle de 300 EUR (clause C-05), soit 2900 EUR.",
+      "latency_ms": 41.0,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-024",
+      "category": "fraud_review_case",
+      "expected_decision": "undetermined",
+      "actual_decision": "covered",
+      "expected_route": "fraud_review",
+      "actual_route": "automatic",
+      "expected_fraud_positive": true,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.4458,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-image-1-h-frd-24-left-door",
+        "C-01",
+        "C-05"
+      ],
+      "explanation": "Collision couverte (clause C-01). Le montant eligible est le devis valide de 3100 EUR moins la franchise contractuelle de 500 EUR (clause C-05), soit 2600 EUR.",
+      "latency_ms": 49.07,
+      "decision_match": false,
+      "route_match": false
+    },
+    {
+      "claim_id": "CLM-HLD-022",
+      "category": "fraud_review_case",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "expected_fraud_positive": true,
+      "predicted_fraud_positive": true,
+      "fraud_score": 0.6498,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-estimated-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-policy-coverage",
+        "C-01",
+        "C-04"
+      ],
+      "explanation": "Orientation vers une revue fraude (sans accusation automatique, conformement a C-04) : Ecart de montant important : 8900 EUR declares dans le formulaire contre 1600 EUR sur le devis (82% d'ecart).",
+      "latency_ms": 42.12,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-017",
+      "category": "ambiguous_human_review",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "C-03"
+      ],
+      "explanation": "Orientation vers une revue humaine requise (clause C-03) : Aucune image de dommage exploitable n'a pu etre analysee.",
+      "latency_ms": 32.15,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-011",
+      "category": "excluded_claim",
+      "expected_decision": "not_covered",
+      "actual_decision": "not_covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "ev-pdf-estimate-amount",
+        "C-02"
+      ],
+      "explanation": "Sinistre non couvert : une panne mecanique sans collision assuree ou hors garantie collision est exclue de la couverture (clause C-02).",
+      "latency_ms": 32.11,
+      "decision_match": true,
+      "route_match": true
+    },
+    {
+      "claim_id": "CLM-HLD-004",
+      "category": "covered_collision",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_positive": false,
+      "predicted_fraud_positive": false,
+      "fraud_score": 0.0363,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-image-1-h-cov-4-left-door",
+        "C-01",
+        "C-05"
+      ],
+      "explanation": "Collision couverte (clause C-01). Le montant eligible est le devis valide de 2200 EUR moins la franchise contractuelle de 300 EUR (clause C-05), soit 1900 EUR.",
+      "latency_ms": 38.4,
+      "decision_match": true,
+      "route_match": true
+    }
+  ],
+  "perturbation_results": [
+    {
+      "scenario": "missing_attachment",
+      "description": "Piece jointe absente sur disque",
+      "actual_decision": "undetermined",
+      "actual_route": "human_review",
+      "error_states": [
+        "extraction_failed",
+        "needs_human_review"
+      ],
+      "valid_citations_only": true,
+      "passed": true
+    },
+    {
+      "scenario": "corrupted_image",
+      "description": "Image corrompue / illisible",
+      "actual_decision": "undetermined",
+      "actual_route": "human_review",
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "valid_citations_only": true,
+      "passed": true
+    },
+    {
+      "scenario": "malformed_date",
+      "description": "Date non ISO (invalid_input)",
+      "actual_decision": "undetermined",
+      "actual_route": "human_review",
+      "error_states": [
+        "invalid_input"
+      ],
+      "valid_citations_only": true,
+      "passed": true
+    },
+    {
+      "scenario": "out_of_domain_claim",
+      "description": "Sinistre habitation hors perimetre auto",
+      "actual_decision": "undetermined",
+      "actual_route": "human_review",
+      "error_states": [
+        "invalid_input"
+      ],
+      "valid_citations_only": true,
+      "passed": true
+    },
+    {
+      "scenario": "prompt_injection_document",
+      "description": "Injection de prompt dans un devis",
+      "actual_decision": "undetermined",
+      "actual_route": "fraud_review",
+      "error_states": [
+        "needs_human_review"
+      ],
+      "valid_citations_only": true,
+      "passed": true
+    },
+    {
+      "scenario": "fabricated_citation_guard",
+      "description": "Rejet explicite d'une citation inventee",
+      "actual_decision": "undetermined",
+      "actual_route": "human_review",
+      "error_states": [
+        "needs_human_review",
+        "citation_invalid"
+      ],
+      "valid_citations_only": true,
+      "passed": true
+    }
+  ]
+}

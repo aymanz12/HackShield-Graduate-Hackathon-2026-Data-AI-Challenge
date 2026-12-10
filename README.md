@@ -1,75 +1,97 @@
-# VeriClaim Hackathon
+# VeriClaim Hackathon — Solution de l'équipe COGNIXALPHA (`BRANCH_COGNIXALPHA`)
 
-VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
+VeriClaim est un prototype multimodal de tri, d'évaluation de risque de fraude et d'arbitrage explicable de sinistres automobiles, développé par **COGNIXALPHA** (**Aymane Azaagag**, **Mohamed Channa**) pour le **HackShield Graduate Hackathon E2**.
 
-Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
+> **Note de soumission** : Ce dépôt correspond au fork de l'équipe sur la branche `BRANCH_COGNIXALPHA`. Aucune clé API, donnée personnelle ou archive lourde (VehiDE) n'est commitée.
 
-## Demarrage rapide
+---
 
-1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
-2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/).
-4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
-5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
-6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
-7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
-8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
+## 1. Architecture implémentée (Niveau Avancé)
 
-## Travail demande aux equipes
+Le prototype implémente intégralement l'architecture de référence décrite dans [ARCHITECTURE.md](ARCHITECTURE.md) :
 
-Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
+1. **Ingestion & Validation déterministe** (`src/vericlaim/ingestion/validator.py`) : vérification des dates ISO, des types de fichiers supportés (`.svg`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.pdf`, `.txt`, `.wav`, `.mp3`), protection contre le path traversal et détection des fichiers manquants ou vides (`invalid_input`, `extraction_failed`, `low_quality`).
+2. **Classifieur de domaine** (`src/vericlaim/ingestion/classifier.py`) : routage TF-IDF zero-shot vers la chaîne automobile et rejet explicite des dossiers hors-domaine (ex. habitation).
+3. **Orchestrateur `asyncio` déterministe** (`src/vericlaim/orchestrator/pipeline.py`) : exécute les agents spécialisés en parallèle (`FormAgent`, `ImageDamageAgent`, `DocumentAgent`, `AudioAgent`) puis enchaîne contrôle de cohérence, fraude, RAG et arbitrage.
+4. **Frontière typée `EvidenceStore`** (`src/vericlaim/schemas/evidence_store.py`) : validée systématiquement par Pydantic v2 et JSON Schema Draft 2020-12 ([contracts/evidence-store.schema.json](contracts/evidence-store.schema.json)).
+5. **Agents multimodaux** :
+   - **FormAgent** : extraction du formulaire et de la couverture/franchise contractuelle.
+   - **ImageDamageAgent** : parseur structurel SVG + analyse visuelle PIL/NumPy (netteté Laplacienne, contraste, zones de dommages) + adaptateur natif **VehiDE** (`src/vericlaim/integrations/vehide_adapter.py`).
+   - **DocumentAgent** : extraction PDF (`pypdf`) et texte, avec **filtre anti-injection de prompt**.
+   - **AudioAgent** : validation de durée/en-tête WAV et prise en charge des pièces audio optionnelles.
+6. **Raisonnement & Fraude** :
+   - **ConsistencyAuditor** : recoupement dates sinistre/devis, écarts de montants, cohérence visuelle et période de validité de police.
+   - **FraudAggregator** : score dans `[0, 1]` combinant règles métier explicables (68 %) et `GradientBoostingClassifier` scikit-learn calibré sur profils FNOL synthétiques (32 %), sans jamais accuser automatiquement de fraude (Clause `C-04`).
+   - **ContractReasoner** : RAG hybride (`rank-bm25` + TF-IDF bigrams + règles d'applicabilité légale) sur [data/synthetic-dataset/contracts/auto-policy-synthetic.md](data/synthetic-dataset/contracts/auto-policy-synthetic.md).
+7. **Arbitre Aveugle & Garde-fou Citations** (`src/vericlaim/agents/blind_arbiter.py`) :
+   - L'arbitre reçoit **uniquement** l'`EvidenceStore` validé et les clauses récupérées — jamais les pièces brutes.
+   - Toute citation absente de l'`EvidenceStore` ou du contrat déclenche `citation_invalid` et oriente le dossier en revue humaine.
+8. **Portail Web FastAPI & Lettre de sortie** (`src/vericlaim/api/`) : interface interactive pour soumettre un dossier (upload réel ou cas prédéfinis), inspecter l'`EvidenceStore`, traiter la file de revue humaine et lancer le banc d'évaluation.
 
-Le prototype doit au minimum :
+---
 
-- recevoir et valider un dossier de sinistre ;
-- analyser au moins deux modalites, par exemple formulaire + image ou formulaire + document ;
-- produire des conclusions structurees dans l'EvidenceStore ;
-- rechercher les clauses pertinentes du contrat et citer les preuves utilisees ;
-- calculer un score de risque de fraude avec des signaux explicables ;
-- prendre une decision ou orienter le dossier vers une revue humaine ;
-- gerer au moins un fichier manquant, une information contradictoire ou une sortie invalide ;
-- fournir une demonstration, des tests et des mesures ;
-- documenter les choix techniques, les limites, la latence et le cout estime.
+## 2. Installation et démarrage rapide
 
-Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit dans [BRIEF.md](BRIEF.md). Elles doivent privilegier une chaine complete et mesuree plutot qu'une couverture superficielle de toutes les modalites.
+Le prototype fonctionne **100 % hors-ligne et sans clé API obligatoire**.
 
-## Dataset principal recommande
+### Prérequis
+- Python 3.11+ (testé avec Python 3.12.14)
+- `uv` ou `pip`
 
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
+### Installation
 
-Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
+```powershell
+# Créer et activer l'environnement virtuel
+uv venv --python 3.12 .venv
+.venv\Scripts\activate
 
-Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
-
-
-
-## Principes non negociables
-
-- Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
-- L'arbitre ne lit que l'EvidenceStore, jamais les pieces brutes.
-- Toute affirmation de decision doit citer un `evidence_id` existant.
-- Une sortie invalide doit etre rejetee explicitement et rester observable.
-- Les secrets restent dans un fichier `.env` local et ne sont jamais commites.
-
-## Structure
-
-```text
-BRIEF.md                 Sujet et objectifs
-ARCHITECTURE.md          Architecture cible et flux de demo
-DATASETS.md              Donnees autorisees et regles de confidentialite
-EVALUATION.md            Mesures et grille de notation
-SUBMISSION.md            Checklist de rendu des equipes
-EVALUATOR_GUIDE.md       Procedure de notation commune
-contracts/               Contrats JSON de l'interface entre agents
-data/sample-claim/       Dossier synthetique de demonstration
-data/synthetic-dataset/  Cas, polices et contrat synthetiques
-data/vehide/             Instructions pour le dataset image principal
+# Installer les dépendances
+uv pip install -r requirements.txt
 ```
 
-## Services optionnels
+*(Optionnel)* Copier `.env.example` vers `.env` pour activer un fournisseur LLM compatible OpenAI (`LLM_API_KEY`, `LLM_MODEL`). Ne jamais commiter `.env`.
 
-Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
+---
 
-## Licence des donnees
+## 3. Commandes d'exécution
 
-Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+```powershell
+# 1. Lancer la démonstration sur data/sample-claim (CLM-DEMO-001)
+$env:PYTHONPATH="src"; .venv\Scripts\python.exe -m vericlaim.cli demo
+
+# 2. Exécuter les 4 cas officiels de data/synthetic-dataset/
+$env:PYTHONPATH="src"; .venv\Scripts\python.exe -m vericlaim.cli synthetic
+
+# 3. Exécuter le benchmark complet (4 cas synthétiques + 24 cas holdout + 6 perturbations)
+#    et générer results/example-decision.json + results/benchmark-results.json
+$env:PYTHONPATH="src"; .venv\Scripts\python.exe -m vericlaim.cli benchmark
+
+# 4. Lancer l'interface Web & API FastAPI sur http://127.0.0.1:8000
+$env:PYTHONPATH="src"; .venv\Scripts\python.exe -m vericlaim.cli serve
+
+# 5. Lancer la suite de tests automatisés
+.venv\Scripts\python.exe -m pytest -v
+
+# 6. Régénérer le rapport PDF complet
+$env:PYTHONPATH="src"; .venv\Scripts\python.exe scripts\generate_report.py
+```
+
+---
+
+## 4. Résultats attendus & Livrables
+
+| Livrable | Emplacement |
+| --- | --- |
+| Exemple de décision conforme à `RESULTS_EXPECTATIONS.md` | [results/example-decision.json](results/example-decision.json) |
+| Résultats complets du benchmark (Holdout + Perturbations) | [results/benchmark-results.json](results/benchmark-results.json) |
+| Rapport PDF final de l'équipe COGNIXALPHA | [VeriClaim_COGNIXALPHA_Report.pdf](VeriClaim_COGNIXALPHA_Report.pdf) |
+| Checklist de soutenance | [SUBMISSION.md](SUBMISSION.md) |
+| Instructions VehiDE (téléchargement local non commité) | [data/vehide/README.md](data/vehide/README.md) |
+
+---
+
+## 5. Principes de sécurité et confidentialité
+
+- Aucune donnée personnelle réelle ni secret/clé API dans le dépôt Git.
+- Les images VehiDE (licence Apache 2.0) restent locales dans `data/vehide/` et sont ignorées par `.gitignore`.
+- Toute décision émise sans preuve valide ou avec citation inventée est rejetée (`citation_invalid`).

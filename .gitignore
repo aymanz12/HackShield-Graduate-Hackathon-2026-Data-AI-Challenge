@@ -1,11 +1,17 @@
 .env
 .env.*
 !.env.example
+.venv/
+venv/
 __pycache__/
+*.pyc
 .pytest_cache/
 .next/
 node_modules/
 data/raw/
+data/vehide/image/
+data/vehide/*.zip
+data/vehide/*.json
 *.log
 participants-github.csv
 invite-results-*.csv
